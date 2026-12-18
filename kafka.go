@@ -72,6 +72,9 @@ func (kc *kafkaClient) close() error {
 
 func (om *OpenMock) saramaConsumerConfig() (config *cluster.Config, seedBrokers []string) {
 	config = cluster.NewConfig()
+	// Pin Kafka protocol >= 2.1 so requests aren't sent with deprecated API versions (KIP-896)
+	config.Version = sarama.V2_1_0_0
+	config.ClientID = om.KafkaClientID
 
 	shouldEnableTLS := om.KafkaTLSConsumerEnabled || om.KafkaTLSEnabled
 	if shouldEnableTLS {
@@ -108,6 +111,9 @@ func (om *OpenMock) saramaConsumerConfig() (config *cluster.Config, seedBrokers 
 
 func (om *OpenMock) saramaProducerConfig() (config *sarama.Config, seedBrokers []string) {
 	config = sarama.NewConfig()
+	// Pin Kafka protocol >= 2.1 so requests aren't sent with deprecated API versions (KIP-896)
+	config.Version = sarama.V2_1_0_0
+	config.ClientID = om.KafkaClientID
 
 	shouldEnableTLS := om.KafkaTLSProducerEnabled || om.KafkaTLSEnabled
 	if shouldEnableTLS {
